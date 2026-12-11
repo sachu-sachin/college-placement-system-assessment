@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}College Placement System{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="{% url 'dashboard:home' %}" class="nav-brand">Campus<span>Place</span></a>
+        <div class="nav-links">
+            {% if user.is_authenticated %}
+                <a href="{% url 'dashboard:home' %}">Dashboard</a>
+                <a href="{% url 'jobs:drive_list' %}">Job Drives</a>
+                {% if user.is_student %}
+                    <a href="{% url 'jobs:my_applications' %}">My Applications</a>
+                    <a href="{% url 'students:profile' %}">My Profile</a>
+                {% elif user.is_company %}
+                    <a href="{% url 'jobs:drive_create' %}">Post Drive</a>
+                    <a href="{% url 'companies:profile' %}">Company Profile</a>
+                {% elif user.is_tpo_admin %}
+                    <a href="{% url 'dashboard:manage_companies' %}">Companies</a>
+                    <a href="{% url 'dashboard:manage_students' %}">Students</a>
+                    <a href="{% url 'dashboard:notice_create' %}">Post Notice</a>
+                {% endif %}
+                <form action="{% url 'accounts:logout' %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-outline btn-sm">Logout ({{ user.username }})</button>
+                </form>
+            {% else %}
+                <a href="{% url 'accounts:login' %}">Login</a>
+                <a href="{% url 'accounts:register_student' %}">Student Sign Up</a>
+                <a href="{% url 'accounts:register_company' %}" class="btn btn-primary btn-sm">Recruiter Sign Up</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        College Placement System &bull; Built with Python Django &amp; MySQL
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

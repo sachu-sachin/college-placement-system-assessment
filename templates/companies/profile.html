@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Company Profile{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Company Profile</h2>
+        <p style="color: var(--muted);">
+            Approval Status:
+            {% if profile.is_approved %}
+                <span class="badge badge-success">Approved</span>
+            {% else %}
+                <span class="badge badge-warning">Pending TPO Approval</span>
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Update Company Profile</button>
+    </form>
+</div>
+{% endblock %}

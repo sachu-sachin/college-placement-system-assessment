@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Job Drives{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Campus Job Drives</h2>
+    {% if user.is_company %}
+        <a href="{% url 'jobs:drive_create' %}" class="btn btn-primary">+ Post New Drive</a>
+    {% endif %}
+</div>
+
+<div class="filter-bar">
+    <input type="text" id="drive-search" placeholder="Search by role, company, or location...">
+    {% if user.is_student %}
+        <select id="eligibility-filter">
+            <option value="all">All Drives</option>
+            <option value="eligible">Eligible Only</option>
+            <option value="ineligible">Not Eligible</option>
+        </select>
+    {% endif %}
+</div>
+
+<div class="grid grid-2">
+    {% for row in drive_rows %}
+        <div class="card drive-card"
+             data-search="{{ row.drive.title|lower }} {{ row.drive.company.company_name|lower }} {{ row.drive.location|lower }}"
+             data-eligible="{% if row.eligible %}true{% else %}false{% endif %}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem;">
+                <div>
+                    <h3 style="margin-bottom:0.2rem;">
+                        <a href="{% url 'jobs:drive_detail' row.drive.pk %}">{{ row.drive.title }}</a>
+                    </h3>
+                    <p style="color:var(--muted); font-size:0.9rem;">
+                        {{ row.drive.company.company_name }} &bull; {{ row.drive.location }}
+                    </p>
+                </div>
+                <span class="badge {% if row.drive.status == 'OPEN' %}badge-success{% else %}badge-danger{% endif %}">
+                    {{ row.drive.get_status_display }}
+                </span>
+            </div>
+
+            <div style="margin: 0.9rem 0; font-size: 0.9rem;">
+                <strong>Package:</strong> {{ row.drive.package_lpa }} LPA &bull;
+                <strong>Min CGPA:</strong> {{ row.drive.min_cgpa }} &bull;
+                <strong>Max Backlogs:</strong> {{ row.drive.max_backlogs }}<br>
+                <strong>Branches:</strong> {{ row.drive.allowed_branches }} &bull;
+                <strong>Deadline:</strong> {{ row.drive.deadline }}
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                {% if user.is_student %}
+                    {% if row.already_applied %}
+                        <span class="badge badge-info">Already Applied</span>
+                    {% elif row.eligible %}
+                        <span class="badge badge-success">Eligible</span>
+                    {% else %}
+                        <span class="badge badge-danger" title="{{ row.reasons|join:' ' }}">Not Eligible</span>
+                    {% endif %}
+                {% endif %}
+                <div style="display:flex; gap:0.5rem;">
+                    <a href="{% url 'jobs:drive_detail' row.drive.pk %}" class="btn btn-outline btn-sm">View Details</a>
+                    {% if user.is_company or user.is_tpo_admin %}
+                        <a href="{% url 'jobs:drive_applicants' row.drive.pk %}" class="btn btn-primary btn-sm">Applicants</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    {% empty %}
+        <div class="card"><p style="color:var(--muted);">No job drives posted yet.</p></div>
+    {% endfor %}
+</div>
+{% endblock %}

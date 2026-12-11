@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}TPO Admin Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>TPO Placement Analytics</h2>
+    <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+        <a href="{% url 'dashboard:notice_create' %}" class="btn btn-outline">+ Post Notice</a>
+        <a href="{% url 'dashboard:export_placements' %}" class="btn btn-primary">Export Placed CSV</a>
+    </div>
+</div>
+
+<div class="grid grid-3" style="margin-bottom:1.5rem;">
+    <div class="stat-card">
+        <div class="stat-label">Placed / Total Students</div>
+        <div class="stat-value">{{ placed_students }} / {{ total_students }} ({{ placement_rate }}%)</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Highest / Avg Package</div>
+        <div class="stat-value">{{ max_pkg|floatformat:2 }} / {{ avg_pkg|floatformat:2 }} LPA</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Pending Company Approvals</div>
+        <div class="stat-value">
+            {{ pending_companies }}
+            <a href="{% url 'dashboard:manage_companies' %}" style="font-size:0.9rem; font-weight:500;">Review &rarr;</a>
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <div class="card table-wrap">
+        <h3 style="margin-bottom:0.85rem;">Branch-wise Placement Summary</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Branch</th>
+                    <th>Total Students</th>
+                    <th>Placed</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in branch_stats %}
+                    <tr>
+                        <td>{{ b.branch }}</td>
+                        <td>{{ b.total }}</td>
+                        <td>{{ b.placed }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3" style="color:var(--muted);">No student data yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom:0.85rem;">Recent Notices</h3>
+        {% for n in notices %}
+            <div style="padding:0.6rem 0; border-bottom:1px solid var(--border);">
+                <strong>{{ n.title }}</strong> <span class="badge badge-info">{{ n.get_target_role_display }}</span>
+                <p style="font-size:0.9rem; margin-top:0.25rem;">{{ n.content }}</p>
+            </div>
+        {% empty %}
+            <p style="color:var(--muted);">No notices published yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

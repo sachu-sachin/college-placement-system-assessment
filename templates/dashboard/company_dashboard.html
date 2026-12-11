@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Company Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>{{ company.company_name }}</h2>
+    {% if company.is_approved %}
+        <a href="{% url 'jobs:drive_create' %}" class="btn btn-primary">+ Post Job Drive</a>
+    {% endif %}
+</div>
+
+{% if not company.is_approved %}
+    <div class="alert alert-warning">
+        Your company account is pending TPO Admin approval. You will be able to post job drives once approved.
+    </div>
+{% endif %}
+
+<div class="grid grid-3" style="margin-bottom:1.5rem;">
+    <div class="stat-card">
+        <div class="stat-label">Posted Drives</div>
+        <div class="stat-value">{{ drives_count }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Total Applicants</div>
+        <div class="stat-value">{{ total_applicants }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Offers Extended</div>
+        <div class="stat-value">{{ selected_count }}</div>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <h3 style="margin-bottom:0.85rem;">Your Recent Drives</h3>
+        {% for d in drives %}
+            <div style="display:flex; justify-content:space-between; align-items:center; padding:0.6rem 0; border-bottom:1px solid var(--border);">
+                <div>
+                    <a href="{% url 'jobs:drive_detail' d.pk %}"><strong>{{ d.title }}</strong></a>
+                    <div style="font-size:0.85rem; color:var(--muted);">{{ d.package_lpa }} LPA &bull; Deadline {{ d.deadline }}</div>
+                </div>
+                <a href="{% url 'jobs:drive_applicants' d.pk %}" class="btn btn-outline btn-sm">Applicants</a>
+            </div>
+        {% empty %}
+            <p style="color:var(--muted);">No job drives posted yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom:0.85rem;">Campus Notices</h3>
+        {% for n in notices %}
+            <div style="padding:0.6rem 0; border-bottom:1px solid var(--border);">
+                <strong>{{ n.title }}</strong>
+                <div style="font-size:0.85rem; color:var(--muted);">{{ n.created_at|date:"M d, Y" }}</div>
+                <p style="font-size:0.9rem; margin-top:0.25rem;">{{ n.content }}</p>
+            </div>
+        {% empty %}
+            <p style="color:var(--muted);">No notices posted.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

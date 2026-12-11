@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ drive.title }} - {{ drive.company.company_name }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>{{ drive.title }}</h2>
+        <p style="color:var(--muted);">{{ drive.company.company_name }} &bull; {{ drive.location }}</p>
+    </div>
+    <div style="display:flex; gap:0.6rem;">
+        {% if user.is_company and drive.company.user_id == user.id %}
+            <a href="{% url 'jobs:drive_edit' drive.pk %}" class="btn btn-outline">Edit Drive</a>
+            <a href="{% url 'jobs:drive_applicants' drive.pk %}" class="btn btn-primary">View Applicants</a>
+        {% elif user.is_tpo_admin %}
+            <a href="{% url 'jobs:drive_applicants' drive.pk %}" class="btn btn-primary">View Applicants</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="grid grid-3" style="margin-bottom:1.25rem;">
+        <div class="stat-card">
+            <div class="stat-label">Package</div>
+            <div class="stat-value">{{ drive.package_lpa }} LPA</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Min CGPA / Max Backlogs</div>
+            <div class="stat-value">{{ drive.min_cgpa }} / {{ drive.max_backlogs }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Application Deadline</div>
+            <div class="stat-value" style="font-size:1.35rem;">{{ drive.deadline }}</div>
+        </div>
+    </div>
+
+    <p style="margin-bottom:0.75rem;"><strong>Allowed Branches:</strong> {{ drive.allowed_branches }}</p>
+    <p style="margin-bottom:1.25rem; white-space:pre-line;">{{ drive.description }}</p>
+
+    {% if user.is_student %}
+        {% if application %}
+            <div class="alert alert-info">
+                You applied on {{ application.applied_at|date:"M d, Y" }}.
+                Current status: <strong>{{ application.get_status_display }}</strong>.
+                <a href="{% url 'jobs:my_applications' %}">Track Rounds &rarr;</a>
+            </div>
+        {% elif eligible %}
+            <form method="post" action="{% url 'jobs:apply' drive.pk %}">
+                <button type="submit" class="btn btn-primary">Apply Now</button>
+            </form>
+        {% else %}
+            <div class="alert alert-warning">
+                <strong>Not Eligible:</strong>
+                <ul style="margin-left:1.25rem; margin-top:0.35rem;">
+                    {% for r in reasons %}<li>{{ r }}</li>{% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

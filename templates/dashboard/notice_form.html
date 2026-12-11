@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Publish Notice{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 1.5rem auto;">
+    <h2 style="margin-bottom: 1rem;">Publish Placement Notice</h2>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Publish Notice</button>
+        <a href="{% url 'dashboard:home' %}" class="btn btn-outline">Cancel</a>
+    </form>
+</div>
+{% endblock %}

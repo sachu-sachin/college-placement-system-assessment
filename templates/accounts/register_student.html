@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Student Registration{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 1.5rem auto;">
+    <h2 style="margin-bottom: 1rem;">Student Registration</h2>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Student Account</button>
+    </form>
+</div>
+{% endblock %}

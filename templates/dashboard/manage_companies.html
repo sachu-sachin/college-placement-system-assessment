@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Manage Companies{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Registered Companies</h2>
+</div>
+
+<div class="card table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Company</th>
+                <th>Industry</th>
+                <th>HR Contact</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in companies %}
+                <tr>
+                    <td>{{ c.company_name }}</td>
+                    <td>{{ c.industry|default:"—" }}</td>
+                    <td>{{ c.hr_name }} ({{ c.hr_contact|default:"—" }})</td>
+                    <td>
+                        {% if c.is_approved %}
+                            <span class="badge badge-success">Approved</span>
+                        {% else %}
+                            <span class="badge badge-warning">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'dashboard:toggle_company' c.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm {% if c.is_approved %}btn-danger{% else %}btn-primary{% endif %}">
+                                {% if c.is_approved %}Revoke{% else %}Approve{% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="5" style="color:var(--muted);">No companies registered.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

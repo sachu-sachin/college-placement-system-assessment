@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Manage Students{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Registered Students</h2>
+</div>
+
+<div class="card table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Roll No</th>
+                <th>Name</th>
+                <th>Branch</th>
+                <th>CGPA</th>
+                <th>Backlogs</th>
+                <th>Placed</th>
+                <th>Verified</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in students %}
+                <tr>
+                    <td>{{ s.roll_number }}</td>
+                    <td>{{ s.user.get_full_name|default:s.user.username }}</td>
+                    <td>{{ s.branch }}</td>
+                    <td>{{ s.cgpa }}</td>
+                    <td>{{ s.active_backlogs }}</td>
+                    <td>{% if s.is_placed %}<span class="badge badge-success">Yes</span>{% else %}No{% endif %}</td>
+                    <td>{% if s.is_verified %}<span class="badge badge-success">Verified</span>{% else %}<span class="badge badge-warning">Unverified</span>{% endif %}</td>
+                    <td>
+                        <form method="post" action="{% url 'dashboard:toggle_student' s.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline btn-sm">
+                                {% if s.is_verified %}Unverify{% else %}Verify{% endif %}
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="8" style="color:var(--muted);">No students registered.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

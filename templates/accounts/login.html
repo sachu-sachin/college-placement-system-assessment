@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Login - College Placement System{% endblock %}
+{% block content %}
+<div class="card" style="max-width: 440px; margin: 2rem auto;">
+    <h2 style="margin-bottom: 1rem;">Sign In</h2>
+    <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        {% if form.non_field_errors %}
+            <div class="alert alert-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <button type="submit" class="btn btn-primary" style="width:100%;">Login</button>
+    </form>
+    <p style="margin-top: 1rem; font-size: 0.9rem; color: var(--muted);">
+        New here? <a href="{% url 'accounts:register_student' %}">Register as Student</a> or
+        <a href="{% url 'accounts:register_company' %}">Register as Company</a>.
+    </p>
+</div>
+{% endblock %}

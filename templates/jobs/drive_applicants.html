@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Applicants - {{ drive.title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+    <div>
+        <h2>Applicants for {{ drive.title }}</h2>
+        <p style="color:var(--muted);">{{ drive.company.company_name }}</p>
+    </div>
+    <form method="get" style="display:flex; gap:0.5rem;">
+        <select name="status" onchange="this.form.submit()">
+            <option value="">All Statuses</option>
+            {% for code, label in status_choices %}
+                <option value="{{ code }}" {% if selected_status == code %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+<div class="card table-wrap">
+    <table>
+        <thead>
+            <tr>
+                <th>Roll No</th>
+                <th>Name</th>
+                <th>Branch</th>
+                <th>CGPA</th>
+                <th>Resume</th>
+                <th>Status</th>
+                <th>Rounds</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+                <tr>
+                    <td>{{ app.student.roll_number }}</td>
+                    <td>{{ app.student.user.get_full_name|default:app.student.user.username }}</td>
+                    <td>{{ app.student.branch }}</td>
+                    <td>{{ app.student.cgpa }}</td>
+                    <td>
+                        {% if app.student.resume %}
+                            <a href="{{ app.student.resume.url }}" target="_blank">PDF</a>
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'jobs:update_status' app.pk %}" style="display:flex; gap:0.35rem;">
+                            {% csrf_token %}
+                            <select name="status" style="width:auto; padding:0.3rem;">
+                                {% for code, label in status_choices %}
+                                    <option value="{{ code }}" {% if app.status == code %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                        </form>
+                    </td>
+                    <td>
+                        {% for r in app.rounds.all %}
+                            <div style="font-size:0.82rem; margin-bottom:0.25rem;">
+                                <strong>{{ r.round_name }}</strong> ({{ r.get_result_display }})
+                                <form method="post" action="{% url 'jobs:update_round_result' r.pk %}" style="display:inline;">
+                                    {% csrf_token %}
+                                    <button name="result" value="PASSED" class="btn btn-outline btn-sm" style="padding:0.1rem 0.35rem;">Pass</button>
+                                    <button name="result" value="FAILED" class="btn btn-outline btn-sm" style="padding:0.1rem 0.35rem;">Fail</button>
+                                </form>
+                            </div>
+                        {% empty %}
+                            <span style="color:var(--muted); font-size:0.85rem;">None</span>
+                        {% endfor %}
+                    </td>
+                    <td>
+                        <a href="{% url 'jobs:schedule_round' app.pk %}" class="btn btn-outline btn-sm">+ Round</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="8" style="color:var(--muted);">No applicants found.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

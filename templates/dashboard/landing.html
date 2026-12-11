@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}CampusPlace - College Placement System{% endblock %}
+{% block content %}
+<div class="hero">
+    <h1>Streamlined Campus Recruitment</h1>
+    <p>Connecting students, recruiters, and the Training &amp; Placement Office on one unified platform.</p>
+    <div style="display:flex; justify-content:center; gap:0.85rem; flex-wrap:wrap;">
+        <a href="{% url 'accounts:register_student' %}" class="btn btn-primary">Student Registration</a>
+        <a href="{% url 'accounts:register_company' %}" class="btn btn-outline">Recruiter Registration</a>
+        <a href="{% url 'accounts:login' %}" class="btn btn-outline">Sign In</a>
+    </div>
+</div>
+
+<div class="grid grid-3">
+    <div class="stat-card">
+        <div class="stat-label">Open Job Drives</div>
+        <div class="stat-value">{{ open_drives_count }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Approved Recruiters</div>
+        <div class="stat-value">{{ companies_count }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Students Placed</div>
+        <div class="stat-value">{{ placed_count }}</div>
+    </div>
+</div>
+{% endblock %}

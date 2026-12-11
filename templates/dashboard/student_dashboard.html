@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+    <h2>Welcome, {{ user.get_full_name|default:user.username }}</h2>
+    <a href="{% url 'jobs:drive_list' %}" class="btn btn-primary">Browse Job Drives</a>
+</div>
+
+{% if not student.resume %}
+    <div class="alert alert-warning">
+        Your resume is not uploaded yet. <a href="{% url 'students:profile' %}">Upload your PDF resume</a> to become eligible to apply.
+    </div>
+{% endif %}
+
+<div class="grid grid-3" style="margin-bottom:1.5rem;">
+    <div class="stat-card">
+        <div class="stat-label">Open Drives</div>
+        <div class="stat-value">{{ open_drives }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Applications Submitted</div>
+        <div class="stat-value">{{ applied_count }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Shortlisted / Selected</div>
+        <div class="stat-value">{{ shortlisted_count }} / {{ selected_count }}</div>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <h3 style="margin-bottom:0.85rem;">Recent Applications</h3>
+        {% for app in applications %}
+            <div style="display:flex; justify-content:space-between; padding:0.6rem 0; border-bottom:1px solid var(--border);">
+                <div>
+                    <strong>{{ app.job_drive.title }}</strong>
+                    <div style="font-size:0.85rem; color:var(--muted);">{{ app.job_drive.company.company_name }}</div>
+                </div>
+                <span class="badge badge-info">{{ app.get_status_display }}</span>
+            </div>
+        {% empty %}
+            <p style="color:var(--muted);">No applications yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h3 style="margin-bottom:0.85rem;">Placement Notices</h3>
+        {% for n in notices %}
+            <div style="padding:0.6rem 0; border-bottom:1px solid var(--border);">
+                <strong>{{ n.title }}</strong>
+                <div style="font-size:0.85rem; color:var(--muted);">{{ n.created_at|date:"M d, Y" }}</div>
+                <p style="font-size:0.9rem; margin-top:0.25rem;">{{ n.content }}</p>
+            </div>
+        {% empty %}
+            <p style="color:var(--muted);">No notices posted.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
